@@ -6,7 +6,7 @@ export * from "./fit";
 export * from "./compare";
 export type * from "./types";
 export { caseStudies } from "./case-studies.sample";
-export { testimonials } from "./testimonials.sample";
+export { testimonials } from "./testimonials";
 export { metrics, showMetrics } from "./metrics.sample";
 export { reviewSummary } from "./reviews.sample";
 export { faqs } from "./faq.sample";

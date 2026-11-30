@@ -848,6 +848,24 @@ export type RESEARCH_QUERY_RESULT = {
 } | null;
 
 // Source: ../src/sanity/lib/queries.ts
+// Variable: CLIENT_LOGOS_QUERY
+// Query: *[_type == "caseStudy" && defined(clientWebsite) && defined(clientLogo.asset)] {  clientWebsite,  clientLogo { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } }}
+export type CLIENT_LOGOS_QUERY_RESULT = Array<{
+  clientWebsite: string;
+  clientLogo: {
+    asset: SanityImageAssetReference;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | "";
+    lqip: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+  };
+}>;
+
+// Source: ../src/sanity/lib/queries.ts
 // Variable: CASE_STUDIES_QUERY
 // Query: *[_type == "caseStudy" && defined(slug.current)] | order(publishedAt desc) {  _id,  title,  "slug": slug.current,  clientName,  platform,  industry,  summary,  organicRevenueGrowth,  organicTrafficGrowth,  timelineMonths,  coverImage { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } }}
 export type CASE_STUDIES_QUERY_RESULT = Array<{
@@ -1101,6 +1119,7 @@ declare global {
     '*[_type == "research" && defined(slug.current)]{ "slug": slug.current }': RESEARCH_SLUGS_QUERY_RESULT;
     '*[_type == "research" && defined(slug.current) && _id != $researchId && !(_id in $excludeIds)]\n  | order(select(category._ref == $categoryId => 0, 1), publishedAt desc)[0...$limit] {\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  readTime,\n  publishedAt,\n  "category": category->{ title }\n}': RELATED_RESEARCH_FALLBACK_QUERY_RESULT;
     '*[_type == "research" && slug.current == $slug][0] {\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  updatedAt,\n  readTime,\n  coverImage { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } },\n  body[]{ ..., _type == "image" => { _key, _type, asset, hotspot, crop, "alt": coalesce(alt, ""), caption, "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } } },\n  faqs[]{ _key, question, answer },\n  "category": category->{ _id, title, "slug": slug.current },\n  "author": author->{ name, "slug": slug.current, role, bio, linkedinUrl, photo { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } } },\n  "relatedResearch": relatedResearch[defined(@->slug.current)]->{\n    _id, title, "slug": slug.current, excerpt, readTime, publishedAt,\n    "category": category->{ title }\n  },\n  seo { metaTitle, metaDescription, noIndex, shareImage { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } } }\n}': RESEARCH_QUERY_RESULT;
+    '*[_type == "caseStudy" && defined(clientWebsite) && defined(clientLogo.asset)] {\n  clientWebsite,\n  clientLogo { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } }\n}': CLIENT_LOGOS_QUERY_RESULT;
     '*[_type == "caseStudy" && defined(slug.current)] | order(publishedAt desc) {\n  _id,\n  title,\n  "slug": slug.current,\n  clientName,\n  platform,\n  industry,\n  summary,\n  organicRevenueGrowth,\n  organicTrafficGrowth,\n  timelineMonths,\n  coverImage { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } }\n}': CASE_STUDIES_QUERY_RESULT;
     '*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }': CASE_STUDY_SLUGS_QUERY_RESULT;
     '*[_type == "caseStudy" && defined(slug.current) && _id != $caseStudyId && !(_id in $excludeIds)]\n  | order(select(industry == $industry => 0, platform == $platform => 1, 2), publishedAt desc)[0...$limit] {\n  _id,\n  title,\n  "slug": slug.current,\n  clientName,\n  platform,\n  industry,\n  summary,\n  organicRevenueGrowth,\n  organicTrafficGrowth,\n  timelineMonths,\n  coverImage { asset, hotspot, crop, "alt": coalesce(alt, ""), "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions{ width, height } }\n}': RELATED_CASE_STUDIES_FALLBACK_QUERY_RESULT;

@@ -16,7 +16,9 @@ export type Testimonial = {
   name: string;
   role: string;
   company: string;
-  /** Path to the real brand logo (e.g. "/logos/acme.svg"). Falls back to a placeholder mark. */
+  /** The client's domain without "www.". Finds their logo on the matching Sanity case study. */
+  domain: string;
+  /** Path to a local logo (e.g. "/logos/acme.svg"). Overrides the case study logo. */
   logo?: string;
   /** Path to the person's photo. Falls back to an initials avatar. */
   avatar?: string;

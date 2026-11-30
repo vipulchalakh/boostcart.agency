@@ -4,21 +4,33 @@ import { Avatar } from "@/components/ui/Avatar";
 import { MarqueeLoop } from "@/components/ui/MarqueeLoop";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
+import { getCleanLogo, type CleanLogo } from "@/components/case-study/clean-logo";
+import { hostname } from "@/components/case-study/format";
+import { sanityFetch } from "@/sanity/lib/client";
+import { CLIENT_LOGOS_QUERY } from "@/sanity/lib/queries";
 
-/** Real logo when supplied, otherwise a neutral placeholder mark (initial + company name). */
-function BrandLogo({ t }: { t: Testimonial }) {
-  if (t.logo) return <Image src={t.logo} alt={t.company} width={96} height={28} className="h-10 w-auto max-w-[96px] object-contain" />;
-  return (
-    <span role="img" aria-label={t.company} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink-50">
-      <span aria-hidden className="grid size-6 place-items-center rounded-md bg-ink-05 font-display text-xs font-bold text-ink-68">
-        {t.company.replace("Sample Brand ", "").slice(0, 1) || t.company[0]}
-      </span>
-      <span aria-hidden className="font-display text-sm font-bold tracking-[-0.03em]">{t.company.replace("Sample ", "")}</span>
-    </span>
+/** First letters of the name, skipping an honorific such as "Dr.". */
+const initials = (name: string) =>
+  name.replace(/^Dr\.\s+/, "").split(" ").map((w) => w[0]).join("");
+
+type Item = Testimonial & { brand: CleanLogo | null };
+
+const domainOf = (url: string) => hostname(url).replace(/^www\./, "");
+
+/** Adds each client's logo: the local file if set, otherwise the one on their Sanity case study. */
+async function withLogos(): Promise<Item[]> {
+  // A CMS outage must not take down the pages that show testimonials: the cards then name the company in text.
+  const studies = await sanityFetch({ query: CLIENT_LOGOS_QUERY, tags: ["caseStudy"] }).catch(() => []);
+  return Promise.all(
+    testimonials.map(async (t) => {
+      if (t.logo) return { ...t, brand: { src: t.logo, width: 96, height: 40 } };
+      const study = studies.find((s) => s.clientWebsite && domainOf(s.clientWebsite) === t.domain);
+      return { ...t, brand: study?.clientLogo?.asset ? await getCleanLogo(study.clientLogo) : null };
+    }),
   );
 }
 
-function Card({ t, i }: { t: Testimonial; i: number }) {
+function Card({ t, i }: { t: Item; i: number }) {
   return (
     <figure className="spotlight flex h-full flex-col rounded-xl border border-ink-05 bg-white p-6 shadow-xs">
       <blockquote className="flex-1 space-y-3 text-base leading-6">
@@ -33,16 +45,20 @@ function Card({ t, i }: { t: Testimonial; i: number }) {
         {t.avatar ? (
           <Image src={t.avatar} alt={t.name} width={32} height={32} className="size-8 shrink-0 rounded-full object-cover ring-2 ring-white" />
         ) : (
-          <Avatar initials={t.name.split(" ").map((w) => w[0]).join("")} index={i} />
+          <Avatar initials={initials(t.name)} index={i} />
         )}
         <span className="min-w-0">
           <span className="block text-sm font-medium leading-[21px]">{t.name}</span>
-          <span className="block truncate text-xs leading-[18px] text-ink-68">
-            {t.role}
-          </span>
+          <span className="block text-xs leading-[18px] text-ink-68">{t.role}</span>
         </span>
-        <span className="ml-auto shrink-0 pl-2">
-          <BrandLogo t={t} />
+        {/* Client logo on the right; the company name in the same spot when there is no logo. */}
+        <span className="ml-auto flex shrink-0 justify-end pl-2">
+          {t.brand ? (
+            // eslint-disable-next-line @next/next/no-img-element -- local file or small inline data URL
+            <img src={t.brand.src} alt={t.company} width={t.brand.width} height={t.brand.height} className="h-auto max-h-10 w-auto max-w-[104px] object-contain" />
+          ) : (
+            <span className="font-display text-sm font-bold tracking-[-0.03em] text-ink-68">{t.company}</span>
+          )}
         </span>
       </figcaption>
     </figure>
@@ -73,7 +89,7 @@ export function Stars({ rating, size = 18 }: { rating: number; size?: number }) 
 }
 
 /** One slow auto-sliding row; pauses on hover/focus, scrollable (no motion) under reduced motion. */
-function Row({ items }: { items: Testimonial[] }) {
+function Row({ items }: { items: Item[] }) {
   return (
     <MarqueeLoop className="px-1 py-2" duration="120s" label="Client testimonials">
       <ul className="flex shrink-0 gap-6 pr-6">
@@ -87,7 +103,8 @@ function Row({ items }: { items: Testimonial[] }) {
   );
 }
 
-export function ProofBand() {
+export async function ProofBand() {
+  const items = await withLogos();
   return (
     <section aria-labelledby="proof-title" className="section-y">
       <div className="container-x">
@@ -99,7 +116,7 @@ export function ProofBand() {
       </div>
 
       <div className="mt-12">
-        <Row items={testimonials} />
+        <Row items={items} />
       </div>
 
       <Reveal className="container-x mt-10 flex justify-center">

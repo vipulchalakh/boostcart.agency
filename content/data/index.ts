@@ -10,7 +10,6 @@ export { testimonials } from "./testimonials";
 export { metrics, showMetrics } from "./metrics.sample";
 export { reviewSummary } from "./reviews.sample";
 export { faqs } from "./faq.sample";
-export { posts } from "./posts.sample";
 export { usps } from "./usps.sample";
 
 export { industries, type Industry } from "./industries";

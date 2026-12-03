@@ -42,9 +42,6 @@ export type Faq = { q: string; a: string; sample: boolean };
 
 export type ReviewSummary = { rating: number; count: number; sample: boolean };
 
-export type PostCover = "chart" | "bars" | "rings" | "grid" | "doc" | "link";
-export type Post = { slug: string; title: string; category: string; readTime: number; cover: PostCover; sample: boolean };
-
 export type Usp = { id: string; tab: string; title: string; description: string; points: [string, string, string, string]; visual: "store" | "report" | "platforms" | "terms"; sample: boolean };
 
 export type ClientLogo = { name: string; mark: "sun" | "leaf" | "bars" | "cube" | "flower" | "house" | "wave" | "diamond" | "bolt" | "hex"; style: "display" | "serif" | "wide" | "sans" | "mono"; sample: boolean };

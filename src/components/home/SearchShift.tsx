@@ -32,7 +32,7 @@ export function SearchShift() {
         <Reveal bare>
           <div className="relative mx-auto max-w-[780px] text-center">
             <Eyebrow>How shoppers find stores now</Eyebrow>
-            <h2 id="shift-title" className="h2-xl mt-4 text-white">From search results to answers</h2>
+            <h2 id="shift-title" className="h2-xl mt-4 text-white"><span className="block">Be Found on Google.</span>{" "}<span className="block">Be the Answer in AI.</span></h2>
             <p className="lead mx-auto mt-5 max-w-[640px]">Shoppers still search on Google. More and more of them simply ask AI. We make sure your store gets found in both.</p>
             <Annotation dark arrow="curve-right" rotate={-4} className="absolute -right-44 top-2 hidden xl:flex">same shopper, same goal</Annotation>
           </div>

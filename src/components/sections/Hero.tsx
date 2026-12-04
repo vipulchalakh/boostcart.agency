@@ -16,7 +16,7 @@ type HeroProps = {
   eyebrow?: string;
   /** Replaces the eyebrow with a breadcrumb trail; the last item is the current page. */
   breadcrumb?: { name: string; href: string }[];
-  lines?: [string, string];
+  lines?: [ReactNode, ReactNode];
   /** Make the large two-line headline the page's h1 (the eyebrow becomes a plain paragraph). */
   bigIsH1?: boolean;
   lead?: ReactNode;
@@ -64,7 +64,7 @@ export function Hero({
   return (
     <section aria-labelledby="hero-title" className="pb-8 pt-28 md:pt-32 lg:pt-[128px]">
       <div className={cn("container-x", split ? "grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 xl:gap-16" : "text-center")}>
-        <div className={split ? "max-w-[620px]" : "mx-auto max-w-[960px]"}>
+        <div className={split ? "max-w-[620px]" : "mx-auto max-w-[1080px]"}>
           <div className="hero-fade" style={{ ["--d" as string]: "0ms" }}>
             {breadcrumb ? (
               <nav aria-label="Breadcrumb">
@@ -99,7 +99,7 @@ export function Hero({
             )}
           </div>
 
-          <BigTag id={bigIsH1 ? "hero-title" : undefined} className={cn("h1 mt-6", split && "!text-[clamp(2.5rem,1.4rem+3vw,3.5rem)]")}>
+          <BigTag id={bigIsH1 ? "hero-title" : undefined} className={cn("h1 mt-6", split ? "!text-[clamp(2.5rem,1.4rem+3vw,3.5rem)]" : "max-sm:!text-[clamp(2.125rem,10.8vw,3.5rem)]")}>
             <span className="hero-line">
               <span style={{ ["--d" as string]: "90ms" }}>{lines[0]}</span>
             </span>

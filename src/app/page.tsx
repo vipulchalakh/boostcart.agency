@@ -5,7 +5,6 @@ import { Guides } from "@/components/sections/Guides";
 import { Industries } from "@/components/sections/Industries";
 import { Faq } from "@/components/sections/Faq";
 import { FinalCta } from "@/components/sections/FinalCta";
-import { AppLink } from "@/components/ui/AppLink";
 import { SearchShift } from "@/components/home/SearchShift";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -31,15 +30,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-const homeLead = (
-  <>
-    One program for classic and AI search, from{" "}
-    <AppLink href="/services/technical-seo" className="u-em">technical SEO</AppLink> and{" "}
-    <AppLink href="/services/category-product-pages" className="u-em">category pages</AppLink> to{" "}
-    <AppLink href="/services/content" className="u-em">content</AppLink> and{" "}
-    <AppLink href="/services/link-building" className="u-em">links</AppLink>, so shoppers find you on Google and in AI answers.
-  </>
-);
+const homeLead = "We help your e-commerce store rank on Google, get recommended by ChatGPT, Gemini, and Perplexity, and turn organic traffic into revenue.";
 
 const row1: Tile[] = [
   { title: "Technical SEO", text: "Crawl, speed, indexation and structured data fixed at the root so every page can rank and be understood by AI tools.", href: "/services/technical-seo", mock: <MockImage id="home/1" alt="Animated preview: Technical SEO" />, glow: { hue: "yellow", pos: "-left-16 -top-20" }, className: "md:col-span-2 lg:col-span-1" },
@@ -86,8 +77,12 @@ export default function HomePage() {
         <HeroBackdrop />
         <Hero
           eyebrow="E-commerce SEO & AI SEO agency"
-          lines={["Get Your Store Found", "in Search and AI"]}
+          lines={[
+            <>Get Your <br className="sm:hidden" />E-commerce</>,
+            <>Brand Found <br className="sm:hidden" />Everywhere.</>,
+          ]}
           lead={homeLead}
+          note="Free SEO & AEO Audit Worth $200. Zero Spam."
         />
         <ResultsShowcase />
       </div>

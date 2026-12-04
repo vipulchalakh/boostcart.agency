@@ -11,13 +11,19 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FileText, LayoutTemplate, Link2, RefreshCw, Search, ShoppingBag, Sparkles, TrendingUp } from "lucide-react";
+import { Link2, Search, ShoppingBag, Sparkles, TrendingUp } from "lucide-react";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 
 const OUT = path.resolve(import.meta.dirname, "../public/gifs/process");
 const LOOP_MS = 4000; // every animation period below divides this, so the loop is seamless
 const FPS = 12.5; // GIF delays are in 1/100 s, so 8 per frame
 const START_MS = 2400; // first frame (and the still): everything drawn
+
+// The BoostCart mark for the centre of the hub, with its transparent padding cut off so it sits centred.
+const MARK = `data:image/png;base64,${(
+  await sharp(path.resolve(import.meta.dirname, "../public/boostcart-new-icon.png")).trim().resize({ width: 300 }).png().toBuffer()
+).toString("base64")}`;
 
 const icon = (I, size, stroke = 1.75) => renderToStaticMarkup(createElement(I, { size, strokeWidth: stroke }));
 const css = `
@@ -35,9 +41,10 @@ const css = `
   @keyframes appear { 0%,5% { opacity:0; } 45%,90% { opacity:1; } 100% { opacity:0; } }
   @keyframes pop { 0%,42% { opacity:0; scale:0; } 50% { opacity:1; scale:1.5; } 56%,90% { opacity:1; scale:1; } 100% { opacity:0; scale:1; } }
   @keyframes bar { 0%,100% { scale:1 1; } 50% { scale:1 .45; } }
-  @keyframes fill { 0% { scale:0 1; } 55%,92% { scale:1 1; } 100% { scale:0 1; } }
-  @keyframes lit { 0%,7% { background:rgba(2,6,23,.05); color:rgba(2,6,23,.32); scale:1; } 12% { background:#fbdff1; color:var(--strong); scale:1.18; } 18%,60% { background:#fbdff1; color:var(--strong); scale:1; } 68%,100% { background:rgba(2,6,23,.05); color:rgba(2,6,23,.32); scale:1; } }
-  @keyframes hop { 0%,20% { background:rgba(2,6,23,.05); color:rgba(2,6,23,.32); scale:1; } 4%,16% { background:#fbdff1; color:var(--strong); scale:1.15; } 100% { background:rgba(2,6,23,.05); color:rgba(2,6,23,.32); scale:1; } }
+  @keyframes swell { 0%,50%,100% { scale:1; opacity:.8; } 20% { scale:1.06; opacity:1; } }
+  @keyframes drop { 0% { translate:0 0; opacity:0; } 15%,85% { opacity:1; } 100% { translate:0 90px; opacity:0; } }
+  @keyframes run { from { stroke-dashoffset:0; } to { stroke-dashoffset:-1; } }
+  @keyframes lead { from { stroke-dashoffset:-.32; } to { stroke-dashoffset:-1.32; } }
   @keyframes ripple { 0% { scale:.34; opacity:.7; } 100% { scale:1; opacity:0; } }
   @keyframes bump { 0%,30%,100% { scale:1; border-color:rgba(2,6,23,.1); color:var(--ink); } 12% { scale:1.14; border-color:var(--accent); color:var(--accent); } }
   @keyframes nudge { 0%,100% { translate:-3px 3px; } 50% { translate:3px -3px; } }
@@ -66,16 +73,32 @@ const card3 = `<div class="a" style="left:24px;top:16px;width:288px;height:112px
   .map((h, i) => `<span class="a" style="left:${i * 33.5}px;bottom:0;width:20px;height:${h}%;border-radius:4px 4px 0 0;background:linear-gradient(var(--accent),rgba(223,55,167,.05));transform-origin:bottom;animation:bar 2s ${-i * 0.23}s ease-in-out infinite"></span>`)
   .join("")}</div>`;
 
-const tracker = (Head, Mark, marks, headStyle = "") => `
-  <span class="a grid" style="left:20px;top:18px;width:44px;height:44px;border-radius:8px;background:var(--ink);color:#fff"><span class="grid" style="${headStyle}">${icon(Head, 20)}</span></span>
-  <span class="a" style="left:76px;top:35px;width:118px;height:10px;border-radius:9px;background:rgba(2,6,23,.08);overflow:hidden"><span class="a" style="inset:0;background:rgba(2,6,23,.14);transform-origin:left;animation:fill 4s ease-out infinite"></span></span>
-  <span class="a" style="left:0;top:76px;width:336px;height:6px;background:radial-gradient(circle,rgba(2,6,23,.2) 2.5px,transparent 3px) 0 0/18px 6px repeat-x"></span>
-  ${marks.map((style, n) => `<span class="a grid round" style="left:${24 + n * 64}px;top:94px;width:32px;height:32px;background:rgba(2,6,23,.05);color:rgba(2,6,23,.32);animation:${style}">${icon(Mark, 16, 2)}</span>`).join("")}`;
+// The right-hand cards share the left-hand style: one large pink graphic, no interface chrome.
 
-// Pages tick off one after another; a link is won at a time; the loop compounds from both ends.
-const card4 = tracker(LayoutTemplate, ShoppingBag, [0, 1, 2, 3, 4].map((n) => `lit 4s ${n * 0.4 - 4}s linear infinite`));
-const card5 = tracker(FileText, Link2, [0, 1, 2, 3, 4].map((n) => `hop 4s ${n * 0.8 - 4}s linear infinite`));
-const card6 = tracker(RefreshCw, TrendingUp, [0, 1, 2, 3, 4].map((n) => `lit 4s ${[0, 1.2, 0.4, 1.6, 0.8][n] - 4}s linear infinite`), "animation:spin 2s linear infinite");
+// Money pages: a funnel that swells step by step while an order drops through it.
+const card4 = `${[288, 216, 144, 80]
+  .map((w, i) => `<span class="a" style="left:${168 - w / 2}px;top:${14 + i * 29}px;width:${w}px;height:22px;border-radius:6px;background:linear-gradient(var(--accent),rgba(223,55,167,.1));animation:swell 2s ${i * 0.25 - 2}s ease-in-out infinite"></span>`)
+  .join("")}
+  <span class="a round" style="left:163px;top:20px;width:10px;height:10px;background:var(--strong);box-shadow:0 0 0 3px #fff;animation:drop 2s ease-in infinite"></span>`;
+
+// Content and authority: links drawing in from other sites to the store.
+const NODES = [[40, 40], [92, 108], [112, 24], [232, 22], [296, 62], [240, 110]];
+const card5 = `<svg class="a" style="left:0;top:0;overflow:visible" width="336" height="132">
+  ${NODES.map(([x, y]) => `<path d="M${x} ${y} L168 68" stroke="rgba(2,6,23,.2)" stroke-dasharray="3 3"/>`).join("")}
+  ${NODES.map(([x, y], n) => `<path d="M${x} ${y} L168 68" stroke="#df37a7" stroke-width="2.2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" style="animation:draw 4s ${-n * 0.1}s ease-in-out infinite"/>`).join("")}
+  ${NODES.map(([x, y], n) => `<circle cx="${x}" cy="${y}" r="${n % 2 ? 5 : 7}" fill="#b81d86" style="transform-origin:${x}px ${y}px;animation:blip 2s ${-n * 0.31}s ease-out infinite"/>`).join("")}
+  </svg>
+  <span class="a round" style="left:136px;top:36px;width:64px;height:64px;background:var(--soft);animation:swell 2s ease-in-out infinite"></span>
+  <span class="a round" style="left:154px;top:54px;width:28px;height:28px;background:var(--accent);box-shadow:0 0 0 4px #fff"></span>`;
+
+// Compounding loop: results travelling round and feeding back in.
+const LOOP = "M168 68 C204 8 308 8 308 68 S204 128 168 68 S28 8 28 68 S132 128 168 68 Z";
+const card6 = `<svg class="a" style="left:0;top:0;overflow:visible" width="336" height="132">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df37a7" stop-opacity=".22"/><stop offset="1" stop-color="#df37a7" stop-opacity="0"/></linearGradient></defs>
+  <path d="${LOOP}" fill="url(#g)" stroke="rgba(223,55,167,.25)" stroke-width="2.2"/>
+  <path d="${LOOP}" fill="none" stroke="#df37a7" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray=".32 .68" style="animation:run 2s linear infinite"/>
+  <path d="${LOOP}" fill="none" stroke="#b81d86" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray=".001 .999" style="animation:lead 2s linear infinite"/>
+  </svg>`;
 
 /* ---------- Hub: 504 x 584, a 440px circle centred in it ---------- */
 
@@ -88,7 +111,7 @@ const hub = `
     ${[0, 1].map((n) => `<span class="a round" style="inset:0;border:2px solid var(--accent);animation:ripple 4s ${-n * 2}s linear infinite"></span>`).join("")}
     ${ring(317, 64, "rgba(2,6,23,.24)", 0.8)}
     <span class="a mid round" style="width:229px;height:229px;border:1.5px solid var(--accent);background:radial-gradient(closest-side,#fff 55%,#fefeb9)"></span>
-    <span class="a mid round grid" style="width:141px;height:141px;background:#fff;border:1px solid rgba(2,6,23,.1);box-shadow:0 18px 36px -12px rgba(2,6,23,.2);color:var(--accent)"><span style="animation:nudge 2s ease-in-out infinite">${icon(TrendingUp, 58, 2.25)}</span></span>
+    <span class="a mid round grid" style="width:141px;height:141px;background:#fff;border:1px solid rgba(2,6,23,.1);box-shadow:0 18px 36px -12px rgba(2,6,23,.2)"><img src="${MARK}" alt="" style="display:block;width:96px;animation:nudge 2s ease-in-out infinite"></span>
     ${satellite(Search, 220, 62, 0)}${satellite(Sparkles, 378, 220, 1)}${satellite(ShoppingBag, 220, 378, 2)}${satellite(Link2, 62, 220, 3)}
   </div>
   <p class="a" style="left:50%;top:0;translate:-50% 0;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:11px 16px;border-radius:8px;background:#f9f906;font:700 18px/24px 'Bricolage Grotesque';letter-spacing:-.02em">${icon(Sparkles, 20, 2)}Organic revenue</p>`;

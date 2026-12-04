@@ -11,6 +11,7 @@ import { RelatedPosts, type RelatedPost } from "@/components/blog-post/RelatedPo
 import { imageUrl } from "@/components/blog-post/SanityImage";
 import { ShareRail } from "@/components/blog-post/ShareRail";
 import { SidebarCta } from "@/components/blog-post/SidebarCta";
+import { PreferredSourceBadge } from "@/components/blog-post/PreferredSourceBadge";
 import { TableOfContents } from "@/components/blog-post/TableOfContents";
 import { client, sanityFetch } from "@/sanity/lib/client";
 import { POST_QUERY, POST_SLUGS_QUERY, RELATED_POSTS_FALLBACK_QUERY } from "@/sanity/lib/queries";
@@ -140,7 +141,8 @@ export default async function BlogPostPage({ params }: Props) {
 
           {/* Article */}
           <article id="post-article" className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 xl:col-start-2">
-            <ShareRail url={url} title={post.title} orientation="horizontal" className="mb-8 xl:hidden" />
+            <ShareRail url={url} title={post.title} orientation="horizontal" className="mb-8 max-lg:justify-center xl:hidden" />
+            <PreferredSourceBadge className="mx-auto mb-6 lg:hidden" />
             <TableOfContents headings={headings} variant="inline" className="mb-10 lg:hidden" />
 
             {post.body && <PostBody value={post.body} headingIds={ids} />}
@@ -150,6 +152,7 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Right rail: sticky table of contents + CTA */}
           <div className="order-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3">
             <div className="space-y-8 lg:sticky lg:top-28">
+              <PreferredSourceBadge className="hidden lg:block" />
               <TableOfContents headings={headings} variant="sidebar" className="hidden lg:block" />
               <SidebarCta />
             </div>

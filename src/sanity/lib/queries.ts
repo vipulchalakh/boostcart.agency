@@ -102,8 +102,9 @@ export const RESEARCH_QUERY = defineQuery(`*[_type == "research" && slug.current
 
 /* ---------- Case studies ---------- */
 
-/** Client logos for the testimonial cards, matched to a testimonial by the client's website. */
-export const CLIENT_LOGOS_QUERY = defineQuery(`*[_type == "caseStudy" && defined(clientWebsite) && defined(clientLogo.asset)] {
+/** Client logos for the hero marquee and the testimonial cards (matched to a testimonial by the client's website). */
+export const CLIENT_LOGOS_QUERY = defineQuery(`*[_type == "caseStudy" && defined(clientWebsite) && defined(clientLogo.asset)] | order(publishedAt desc) {
+  clientName,
   clientWebsite,
   clientLogo ${IMAGE}
 }`);

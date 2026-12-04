@@ -23,13 +23,11 @@ const icons: Record<string, LucideIcon> = {
 };
 const iconFor = (href: string) => icons[href.split("/").pop() ?? ""] ?? LayoutGrid;
 
-/** "Oreo" menu icon: three fat pill bars stacked with hairline gaps, so the whole icon reads as a near-square block. */
+/** "Candy box" menu icon: nine dots in a 3 by 3 grid. */
 function MenuIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <rect x="1.5" y="1" width="21" height="6.2" rx="3.1" />
-      <rect x="1.5" y="8.9" width="21" height="6.2" rx="3.1" />
-      <rect x="1.5" y="16.8" width="21" height="6.2" rx="3.1" />
+      {[4, 12, 20].flatMap((y) => [4, 12, 20].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.8" />))}
     </svg>
   );
 }

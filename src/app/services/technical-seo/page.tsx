@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MockImage } from "@/components/mocks/MockImage";
 import { techSeoFaqs, techSeoGoodFit, techSeoNotFit, techSeoPlatforms, techSeoSteps, techSeoUsps } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -122,6 +123,7 @@ export default function TechnicalSeoPage() {
         lead="Four steps from first crawl to a re-check. Implementation support and ongoing monitoring are scoped separately."
       />
       <TechCompare />
+      <ClientLogoGrid />
       <ProofBand />
       <TechLeadSection />
       <Faq items={techSeoFaqs} eyebrow="Technical SEO FAQ" title="Ecommerce technical SEO questions" lead="Straight answers, including what we won't promise." ctaLabel="Ask us something else" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { platformFaqs, platformPageBySlug, platformPages } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -124,6 +125,7 @@ export default async function PlatformPage({ params }: Props) {
         <PlatformWhy page={page} />
         <PlatformProcess page={page} />
         <PlatformCompare page={page} />
+        <ClientLogoGrid />
         <PlatformPricing page={page} />
         <ProofBand />
         <PlatformLeadSection page={page} />

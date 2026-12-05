@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MockImage } from "@/components/mocks/MockImage";
 import { conversionFaqs, conversionGoodFit, conversionNotFit, conversionPlatforms, conversionSteps, conversionUsps } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -122,6 +123,7 @@ export default function ConversionSeoPage() {
         lead="Four steps from analysis to a before-and-after check. Design, development and A/B testing are scoped separately."
       />
       <ConversionCompare />
+      <ClientLogoGrid />
       <ProofBand />
       <ConversionLeadSection />
       <Faq items={conversionFaqs} eyebrow="Conversion SEO FAQ" title="Conversion-focused SEO questions" lead="Straight answers, including what we won't promise." ctaLabel="Ask us something else" />

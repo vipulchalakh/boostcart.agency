@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { industries, industryFaqs, industryPageBySlug, industryPages } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -116,6 +117,7 @@ export default async function IndustryPage({ params }: Props) {
         <IndustryWhy page={page} />
         <IndustryProcess page={page} />
         <IndustryCompare page={page} />
+        <ClientLogoGrid />
         <IndustryPricing page={page} />
         <ProofBand />
         <IndustryLeadSection page={page} />

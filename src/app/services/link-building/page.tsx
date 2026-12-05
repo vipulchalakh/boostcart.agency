@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MockImage } from "@/components/mocks/MockImage";
 import { linksFaqs, linksGoodFit, linksNotFit, linksPlatforms, linksSteps, linksUsps } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -122,6 +123,7 @@ export default function LinkBuildingPage() {
         lead="Four steps from research to a report on every link. Content assets and ongoing outreach are scoped separately."
       />
       <LinksCompare />
+      <ClientLogoGrid />
       <ProofBand />
       <LinksLeadSection />
       <Faq items={linksFaqs} eyebrow="Link building FAQ" title="Ecommerce link building questions" lead="Straight answers, including what we won't promise." ctaLabel="Ask us something else" />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { petFaqs } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -102,6 +103,7 @@ export default function PetSuppliesPage() {
       <PetProcess />
       <PetClients />
       <PetCompare />
+      <ClientLogoGrid />
       <PetPricing />
       <ProofBand />
       <PetLeadSection />

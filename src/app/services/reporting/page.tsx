@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MockImage } from "@/components/mocks/MockImage";
 import { reportingFaqs, reportingGoodFit, reportingNotFit, reportingPlatforms, reportingSteps, reportingUsps } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -122,6 +123,7 @@ export default function ReportingPage() {
         lead="Four steps from connected data to an action list. Custom dashboards and extra analysis are scoped separately."
       />
       <ReportingCompare />
+      <ClientLogoGrid />
       <ProofBand />
       <ReportingLeadSection />
       <Faq items={reportingFaqs} eyebrow="Reporting FAQ" title="Ecommerce SEO reporting questions" lead="Straight answers, including what we won't promise." ctaLabel="Ask us something else" />

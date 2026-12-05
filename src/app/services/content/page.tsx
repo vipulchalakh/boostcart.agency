@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MockImage } from "@/components/mocks/MockImage";
 import { contentFaqs, contentGoodFit, contentNotFit, contentPlatforms, contentSteps, contentUsps } from "@content/data";
+import { ClientLogoGrid } from "@/components/sections/ClientLogoGrid";
 import { Faq } from "@/components/sections/Faq";
 import { Hero } from "@/components/sections/Hero";
 import { HeroBackdrop } from "@/components/sections/HeroBackdrop";
@@ -122,6 +123,7 @@ export default function ContentPage() {
         lead="Four steps from research to a refreshed library. Publishing support and ongoing production are scoped separately."
       />
       <ContentCompare />
+      <ClientLogoGrid />
       <ProofBand />
       <ContentLeadSection />
       <Faq items={contentFaqs} eyebrow="Content FAQ" title="Ecommerce content questions" lead="Straight answers, including what we won't promise." ctaLabel="Ask us something else" />
